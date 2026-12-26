@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="de" class="h-full bg-slate-950">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Squash & Padel Tournament Manager</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body class="h-full text-slate-100 flex flex-col justify-between selection:bg-sky-500 selection:text-white">
+
+  <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40 px-4 py-3 flex items-center justify-between">
+    <div id="header-home-btn" class="flex items-center space-x-2 cursor-pointer group">
+      <div class="w-8 h-8 rounded-lg bg-sky-500 flex items-center justify-center font-bold text-slate-950 shadow-lg group-hover:scale-105 transition-transform">🏆</div>
+      <h1 class="font-bold text-base tracking-tight text-slate-100">TourneyManager <span class="text-xs font-normal text-sky-400">Squash</span></h1>
+    </div>
+    <div class="text-xs text-slate-400 font-medium bg-slate-800/80 px-2.5 py-1 rounded-full border border-slate-700/60">PWA Ready</div>
+  </header>
+
+  <main class="flex-1 overflow-y-auto px-4 py-4 pb-24 max-w-lg mx-auto w-full custom-scrollbar">
+    
+    <!-- TAB 1: SPIELER -->
+    <section id="tab-home" class="tab-content space-y-6">
+      <div class="bg-gradient-to-br from-sky-600/20 via-slate-900/80 to-slate-900 border border-sky-500/30 rounded-3xl p-5 shadow-2xl relative overflow-hidden">
+        <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-sky-500/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="relative z-10 space-y-2">
+          <span class="text-[10px] font-bold uppercase tracking-widest text-sky-400 bg-sky-500/10 px-2.5 py-1 rounded-full border border-sky-500/20">Dashboard</span>
+          <h2 class="text-xl font-extrabold text-slate-100 tracking-tight">Turnier-Zentrale</h2>
+          <p class="text-xs text-slate-300 leading-relaxed">Willkommen zurück! Verwalte Spieler, starte Turniere oder verfolge den Turnierverlauf.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4">
+        <div id="home-tile-tournament" class="dashboard-tile bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-sky-500/50 rounded-2xl p-4 shadow-xl transition-all cursor-pointer group">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 text-lg group-hover:scale-110 transition-transform">⚡</div>
+            <span id="home-tourney-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Status</span>
+          </div>
+          <h3 class="font-bold text-slate-100 text-sm mb-1">Aktuelles Turnier</h3>
+          <p id="home-tourney-desc" class="text-xs text-slate-400 mb-3">Kein aktives Turnier gestartet.</p>
+          <div class="flex items-center text-xs font-semibold text-sky-400 group-hover:text-sky-300">
+            <span id="home-tourney-action-text">Turnier anzeigen</span>
+            <svg class="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div id="home-tile-new-tournament" class="dashboard-tile bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-4 shadow-xl transition-all cursor-pointer group flex flex-col justify-between">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-lg mb-3 group-hover:scale-110 transition-transform">🚀</div>
+              <h3 class="font-bold text-slate-100 text-sm mb-1">Neues Turnier</h3>
+              <p class="text-xs text-slate-400 mb-3">Modus konfigurieren</p>
+            </div>
+            <div class="flex items-center text-xs font-semibold text-emerald-400">
+              <span>Starten</span>
+              <svg class="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+
+          <div id="home-tile-players" class="dashboard-tile bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-sky-500/50 rounded-2xl p-4 shadow-xl transition-all cursor-pointer group flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 text-lg group-hover:scale-110 transition-transform">👥</div>
+                <span id="home-player-count-badge" class="text-xs font-bold text-sky-400 bg-sky-500/10 px-2.5 py-0.5 rounded-full border border-sky-500/20">0</span>
+              </div>
+              <h3 class="font-bold text-slate-100 text-sm mb-1">Spielerverwaltung</h3>
+              <p class="text-xs text-slate-400 mb-3">Teilnehmer & Level</p>
+            </div>
+            <div class="flex items-center text-xs font-semibold text-sky-400">
+              <span>Verwalten</span>
+              <svg class="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div id="home-tile-archive" class="dashboard-tile bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-purple-500/50 rounded-2xl p-4 shadow-xl transition-all cursor-pointer group">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-400 text-lg group-hover:scale-110 transition-transform">📚</div>
+            <span id="home-archive-count-badge" class="text-xs font-bold text-purple-400 bg-purple-500/10 px-2.5 py-0.5 rounded-full border border-purple-500/20">0</span>
+          </div>
+          <h3 class="font-bold text-slate-100 text-sm mb-1">Turnier-Archiv</h3>
+          <p class="text-xs text-slate-400 mb-3">Gespeicherte Ergebnisse & Sieger</p>
+          <div class="flex items-center text-xs font-semibold text-purple-400 group-hover:text-purple-300">
+            <span>Archiv öffnen</span>
+            <svg class="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="tab-players" class="tab-content space-y-6">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-xl">
+        <h2 class="text-sm font-bold text-slate-200 mb-3 uppercase tracking-wider">Neuen Spieler hinzufügen</h2>
+        <form id="add-player-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Spielername</label>
+            <input type="text" id="player-name-input" required placeholder="z. B. Max Mustermann" 
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-sky-500">
+          </div>
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label class="text-xs font-medium text-slate-400">Spielstärke / Level</label>
+              <span id="player-level-display" class="text-xs font-bold text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded">5</span>
+            </div>
+            <input type="range" id="player-level-input" min="1" max="10" value="5" class="w-full accent-sky-500 bg-slate-800 h-2 rounded-lg cursor-pointer">
+            <div class="flex justify-between text-[10px] text-slate-500 mt-1"><span>1 (Anfänger)</span><span>10 (Profi)</span></div>
+          </div>
+          <button type="submit" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-semibold py-3 rounded-xl text-sm shadow-lg shadow-sky-600/30 transition-all touch-btn">Spieler hinzufügen</button>
+        </form>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Teilnehmerliste</h3>
+          <span id="player-count" class="text-xs bg-slate-800 text-sky-400 px-2 py-0.5 rounded-full font-bold">0</span>
+        </div>
+        <div id="player-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TURNIER -->
+    <section id="tab-tournament" class="tab-content space-y-6 hidden">
+      <div id="tournament-setup-card" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-4">
+        <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Turnier konfigurieren</h2>
+        <form id="create-tournament-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Turniername</label>
+            <input type="text" id="tourney-name-input" value="Squash Club Cup" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-sky-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Turniermodus</label>
+            <select id="tourney-type-select" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-sky-500">
+              <option value="ko">K.O.-System (Play-off)</option>
+              <option value="group">Gruppenphase (Round-Robin)</option>
+              <option value="group_ko">Kombination: Gruppenphase + Play-off</option>
+            </select>
+          </div>
+          <div id="group-config-options" class="hidden space-y-3 p-3 bg-slate-950/60 rounded-xl border border-slate-800">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Anzahl Gruppen</label>
+              <select id="tourney-groupcount-select" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100">
+                <option value="2">2 Gruppen (A & B)</option>
+                <option value="3">3 Gruppen (A, B, C)</option>
+                <option value="4">4 Gruppen (A, B, C, D)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Match-Modus</label>
+              <select id="tourney-bestof-select" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100">
+                <option value="3">Best-of-3 Sätze</option>
+                <option value="5">Best-of-5 Sätze</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Auslosung</label>
+              <div class="flex items-center space-x-2 pt-2">
+                <input type="checkbox" id="tourney-seeded-toggle" checked class="w-4 h-4 accent-sky-500 rounded bg-slate-950 border-slate-700">
+                <span class="text-xs text-slate-300">Nach Level setzen</span>
+              </div>
+            </div>
+          </div>
+          <div class="p-3 bg-slate-950/60 rounded-xl border border-slate-800 space-y-2">
+            <div class="flex items-center space-x-2">
+              <input type="checkbox" id="tourney-play-all-toggle" class="w-4 h-4 accent-sky-500 rounded bg-slate-950 border-slate-700">
+              <span class="text-xs font-medium text-slate-200">Alle Plätze ausspielen (Platzierungsspiele)</span>
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold py-3 rounded-xl text-sm shadow-lg transition-all touch-btn">Turnier starten 🚀</button>
+        </form>
+      </div>
+
+      <div id="tournament-active-card" class="space-y-4 hidden">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-xl flex items-center justify-between">
+          <div>
+            <h3 id="active-tourney-title" class="font-bold text-slate-100 text-sm">Turnier</h3>
+            <p id="active-tourney-subtitle" class="text-xs text-slate-400">Status</p>
+          </div>
+          <button id="delete-tournament-btn" class="px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 rounded-xl text-xs font-semibold">Abbrechen</button>
+        </div>
+        <div id="tournament-bracket-container" class="space-y-6"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ARCHIV -->
+    <section id="tab-archive" class="tab-content space-y-4 hidden">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+          <h2 class="text-sm font-bold text-sky-400 uppercase tracking-wider">Turnier-Archiv</h2>
+          <span id="archive-count" class="text-xs bg-slate-800 text-sky-400 px-2.5 py-0.5 rounded-full font-bold">0</span>
+        </div>
+        <div id="archive-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: REGELN -->
+    <section id="tab-info" class="tab-content space-y-4 hidden">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3">
+        <h2 class="text-sm font-bold text-sky-400 uppercase tracking-wider">Squash & Padel Regeln</h2>
+        <div class="text-xs text-slate-300 space-y-2 leading-relaxed">
+          <p><strong class="text-slate-100">Squash Rally Point System:</strong> Sätze bis 11 Punkte (min. 2 Punkte Vorsprung).</p>
+          <p><strong class="text-slate-100">Seeding:</strong> Sortierung nach Spielstärke (1–10).</p>
+          <p><strong class="text-slate-100">Offline PWA:</strong> Läuft im Browser und auf dem Android-Startbildschirm.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bg-slate-900/95 backdrop-blur-md border-t border-slate-800 fixed bottom-0 left-0 right-0 z-45 max-w-lg mx-auto flex justify-around py-2.5 px-2">
+    <button data-tab="home" class="nav-tab-btn flex-1 flex flex-col items-center justify-center py-1 text-sky-400 bg-slate-800/60 rounded-xl transition-all">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      <span class="text-[10px] font-semibold">Home</span>
+    </button>
+    <button data-tab="players" class="nav-tab-btn flex-1 flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-200 rounded-xl transition-all">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      <span class="text-[10px] font-semibold">Spieler</span>
+    </button>
+    <button data-tab="tournament" class="nav-tab-btn flex-1 flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-200 rounded-xl transition-all">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+      <span class="text-[10px] font-semibold">Turnier</span>
+    </button>
+    <button data-tab="archive" class="nav-tab-btn flex-1 flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-200 rounded-xl transition-all">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+      <span class="text-[10px] font-semibold">Archiv</span>
+    </button>
+    <button data-tab="info" class="nav-tab-btn flex-1 flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-200 rounded-xl transition-all">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span class="text-[10px] font-semibold">Regeln</span>
+    </button>
+  </nav>
+
+  <!-- SCORE MODAL -->
+  <div id="score-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div>
+          <h3 id="modal-match-title" class="font-bold text-slate-100 text-sm">Spielstand</h3>
+          <p class="text-xs text-sky-400">Squash Rally Point (bis 11)</p>
+        </div>
+        <button id="close-modal-btn" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">✕</button>
+      </div>
+      <div class="flex items-center justify-between bg-slate-950/60 p-3 rounded-xl border border-slate-800 text-xs font-semibold">
+        <span id="modal-p1-name" class="text-sky-400 truncate max-w-[120px]">Spieler 1</span>
+        <span class="text-slate-500">vs</span>
+        <span id="modal-p2-name" class="text-sky-400 truncate max-w-[120px]">Spieler 2</span>
+      </div>
+      <div id="sets-input-container" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
+      <button id="add-set-row-btn" class="text-xs text-sky-400 hover:text-sky-300 font-semibold">+ Satz hinzufügen</button>
+      <button id="save-score-btn" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-xl text-sm shadow-lg transition-all touch-btn">Ergebnis speichern</button>
+    </div>
+  </div>
+
+  <!-- ARCHIVE DETAIL MODAL -->
+  <div id="archive-detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div>
+          <h3 id="archive-modal-title" class="font-bold text-slate-100 text-sm">Turnier-Details</h3>
+          <p id="archive-modal-subtitle" class="text-xs text-sky-400">Schreibgeschützt</p>
+        </div>
+        <button id="close-archive-modal-btn" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">✕</button>
+      </div>
+      <div id="archive-modal-content" class="flex-1 overflow-y-auto space-y-4 pr-1 custom-scrollbar"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 transform -translate-x-1/2 px-4 py-2 rounded-xl shadow-xl text-xs font-semibold z-50 transition-all"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
