@@ -1,8 +1,9 @@
-const CACHE_NAME = 'tourney-app-v1';
+const CACHE_NAME = 'tourney-app-v2';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './icon.svg',
   './css/style.css',
   './js/app.js',
   './js/store.js',

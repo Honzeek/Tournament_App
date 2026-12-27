@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <radialGradient id="ball-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ef4444" stop-opacity="1"/>
+      <stop offset="70%" stop-color="#dc2626" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#991b1b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  
+  <!-- Squash Court Outer Box -->
+  <rect x="96" y="80" width="320" height="352" rx="16" fill="none" stroke="#38bdf8" stroke-width="6" opacity="0.4"/>
+  
+  <!-- Front Wall (top) -->
+  <line x1="96" y1="140" x2="416" y2="140" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"/>
+  <!-- Tin / Board line -->
+  <line x1="96" y1="120" x2="416" y2="120" stroke="#ef4444" stroke-width="4" stroke-dasharray="8 4"/>
+
+  <!-- Short Line -->
+  <line x1="96" y1="280" x2="416" y2="280" stroke="#38bdf8" stroke-width="6"/>
+
+  <!-- Half Court Line (T-Line stem down from Short Line) -->
+  <line x1="256" y1="280" x2="256" y2="432" stroke="#38bdf8" stroke-width="6"/>
+
+  <!-- Service Boxes -->
+  <rect x="96" y="140" width="160" height="140" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="6 6" opacity="0.6"/>
+  <rect x="256" y="140" width="160" height="140" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="6 6" opacity="0.6"/>
+
+  <!-- Red Squash Ball in the middle -->
+  <circle cx="256" cy="320" r="28" fill="url(#ball-glow)"/>
+  <circle cx="256" cy="320" r="20" fill="#ef4444"/>
+  <circle cx="248" cy="312" r="6" fill="#fca5a5" opacity="0.8"/>
+</svg>

@@ -12,10 +12,12 @@ export class UI {
   }
 
   init() {
+    this.switchTab('home');
     this.bindNavigation();
     this.bindHomeDashboardActions();
     this.bindPlayerActions();
     this.bindTournamentSetup();
+    this.bindPlayerSelectionModal();
     this.bindScoreModal();
     this.bindArchiveModal();
     this.renderAll();
@@ -212,25 +214,17 @@ export class UI {
         }
 
         const config = {
-          name: document.getElementById('tourney-name-input').value || 'Squash Turnier',
-          sport: 'squash',
+          name: document.getElementById('tourney-name-input').value || 'Turnier',
+          sport: document.getElementById('tourney-sport-select').value || 'squash',
           type: typeSelect.value,
           seeded: document.getElementById('tourney-seeded-toggle').checked,
           playAllPositions: document.getElementById('tourney-play-all-toggle').checked,
           bestOf: parseInt(document.getElementById('tourney-bestof-select').value, 10) || 3,
           groupCount: parseInt(document.getElementById('tourney-groupcount-select').value, 10) || 2,
-          advancePerGroup: 2,
-          players: store.players
+          advancePerGroup: 2
         };
 
-        try {
-          const newT = TournamentEngine.createTournament(config);
-          store.setTournament(newT);
-          this.renderAll();
-          this.showToast('Turnier gestartet!', 'success');
-        } catch (err) {
-          this.showToast(err.message, 'error');
-        }
+        this.openPlayerSelectionModal(config);
       });
     }
 
@@ -241,6 +235,100 @@ export class UI {
           store.deleteTournament();
           this.renderAll();
           this.showToast('Turnier gelöscht.', 'info');
+        }
+      });
+    }
+  }
+
+  openPlayerSelectionModal(config) {
+    this.pendingTournamentConfig = config;
+    const listEl = document.getElementById('player-selection-list');
+    const countBadge = document.getElementById('selected-players-count-badge');
+    const selectAllCheckbox = document.getElementById('select-all-players-checkbox');
+
+    if (!listEl) return;
+
+    selectAllCheckbox.checked = true;
+
+    const renderList = () => {
+      listEl.innerHTML = store.players.map(p => `
+        <label class="flex items-center justify-between bg-slate-950/60 border border-slate-800 rounded-xl p-3 cursor-pointer hover:border-slate-700 transition-colors">
+          <div class="flex items-center space-x-3">
+            <input type="checkbox" value="${p.id}" checked class="player-select-checkbox w-4 h-4 accent-sky-500 rounded bg-slate-900 border-slate-700">
+            <div>
+              <span class="font-semibold text-slate-200 text-sm block">${escapeHtml(p.name)}</span>
+              <span class="text-xs text-sky-400">Level ${p.level}</span>
+            </div>
+          </div>
+        </label>
+      `).join('');
+
+      const checkboxes = listEl.querySelectorAll('.player-select-checkbox');
+      const updateCount = () => {
+        const selected = Array.from(checkboxes).filter(cb => cb.checked);
+        countBadge.textContent = `${selected.length} ausgewählt`;
+        const startBtn = document.getElementById('confirm-start-tournament-btn');
+        if (startBtn) {
+          startBtn.textContent = `Mit ${selected.length} Spielern starten 🚀`;
+        }
+      };
+
+      checkboxes.forEach(cb => {
+        cb.addEventListener('change', updateCount);
+      });
+      updateCount();
+    };
+
+    renderList();
+
+    selectAllCheckbox.onchange = () => {
+      const checkboxes = listEl.querySelectorAll('.player-select-checkbox');
+      checkboxes.forEach(cb => cb.checked = selectAllCheckbox.checked);
+      const selected = Array.from(checkboxes).filter(cb => cb.checked);
+      countBadge.textContent = `${selected.length} ausgewählt`;
+      const startBtn = document.getElementById('confirm-start-tournament-btn');
+      if (startBtn) {
+        startBtn.textContent = `Mit ${selected.length} Spielern starten 🚀`;
+      }
+    };
+
+    document.getElementById('player-select-modal').classList.remove('hidden');
+  }
+
+  bindPlayerSelectionModal() {
+    const closeBtn = document.getElementById('close-player-select-modal-btn');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => {
+        document.getElementById('player-select-modal').classList.add('hidden');
+      });
+    }
+
+    const confirmBtn = document.getElementById('confirm-start-tournament-btn');
+    if (confirmBtn) {
+      confirmBtn.addEventListener('click', () => {
+        const listEl = document.getElementById('player-selection-list');
+        const checkboxes = listEl.querySelectorAll('.player-select-checkbox');
+        const selectedIds = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.value);
+
+        if (selectedIds.length < 2) {
+          this.showToast('Mindestens 2 Spieler müssen ausgewählt sein!', 'error');
+          return;
+        }
+
+        const selectedPlayers = selectedIds.map(id => store.getPlayerById(id)).filter(Boolean);
+
+        try {
+          const config = {
+            ...this.pendingTournamentConfig,
+            players: selectedPlayers
+          };
+          const newT = TournamentEngine.createTournament(config);
+          store.setTournament(newT);
+          document.getElementById('player-select-modal').classList.add('hidden');
+          this.renderAll();
+          this.showToast('Turnier gestartet!', 'success');
+        } catch (err) {
+          this.showToast(err.message, 'error');
         }
       });
     }
@@ -488,6 +576,11 @@ export class UI {
     document.getElementById('modal-p1-name').textContent = p1.name;
     document.getElementById('modal-p2-name').textContent = p2.name;
 
+    const modalSubtitle = document.getElementById('score-modal').querySelector('p');
+    if (modalSubtitle) {
+      modalSubtitle.textContent = t.sport === 'padel' ? 'Padel (Satz bis 6 / Tie-Break)' : 'Squash Rally Point (bis 11)';
+    }
+
     const container = document.getElementById('sets-input-container');
     container.innerHTML = '';
 
@@ -551,10 +644,12 @@ export class UI {
     }
 
     try {
+      const sport = store.tournament ? (store.tournament.sport || 'squash') : 'squash';
+      const rules = SportRules[sport] || SportRules.squash;
       const updated = store.updateMatch(
         this.activeModalMatch.id,
         sets,
-        (sList, bestOf) => SportRules.squash.evaluateMatch(sList, bestOf)
+        (sList, bestOf) => rules.evaluateMatch(sList, bestOf)
       );
 
       if (updated && store.tournament) {
