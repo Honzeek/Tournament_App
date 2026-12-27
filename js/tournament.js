@@ -86,6 +86,9 @@ export class TournamentEngine {
       tournamentData.teams = teamResult.teams;
       tournamentData.teamMatches = teamResult.teamMatches;
     }
+
+    return tournamentData;
+  }
   static generateTeamGroups(players, teamSize = 3, groupCount = 2, seeded = true) {
     const teams = [];
     for (let i = 0; i < groupCount; i++) {
@@ -278,11 +281,6 @@ export class TournamentEngine {
     });
 
     return result;
-  }
-
-
-
-    return tournamentData;
   }
 
   /**

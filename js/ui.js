@@ -117,22 +117,24 @@ export class UI {
     if (playerCountBadge) playerCountBadge.textContent = store.players.length;
     if (archiveCountBadge) archiveCountBadge.textContent = store.archive.length;
 
-    if (tourneyStatusBadge && tourneyDesc && tourneyActionText) {
+    if (tourneyStatusBadge && tourneyDesc) {
       if (store.hasActiveTournament()) {
         const t = store.tournament;
         let typeLabel = 'K.O.-System';
         if (t.type === TournamentTypes.GROUP) typeLabel = 'Gruppenphase';
         else if (t.type === TournamentTypes.GROUP_KO) typeLabel = 'Gruppe + Play-off';
+        else if (t.type === TournamentTypes.TEAM_GROUPS) typeLabel = 'Team-Gruppen';
 
         tourneyStatusBadge.textContent = 'Laufend';
         tourneyStatusBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
         tourneyDesc.textContent = `${t.name} (${typeLabel}, ${store.players.length} Spieler)`;
-        tourneyActionText.textContent = 'Zum laufenden Turnier';
       } else {
         tourneyStatusBadge.textContent = 'Inaktiv';
         tourneyStatusBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
         tourneyDesc.textContent = 'Kein aktives Turnier gestartet.';
-        tourneyActionText.textContent = 'Turnier starten';
+      }
+      if (tourneyActionText) {
+        tourneyActionText.textContent = store.hasActiveTournament() ? 'Zum laufenden Turnier' : 'Turnier starten';
       }
     }
   }
