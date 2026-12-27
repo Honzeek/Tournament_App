@@ -10,7 +10,8 @@
 export const TournamentTypes = {
   KO: 'ko',
   GROUP: 'group',
-  GROUP_KO: 'group_ko'
+  GROUP_KO: 'group_ko',
+  TEAM_GROUPS: 'team_groups'
 };
 
 export class TournamentEngine {
@@ -27,10 +28,19 @@ export class TournamentEngine {
       bestOf = 3,
       groupCount = 2,
       advancePerGroup = 2,
+      teamSize = 3,
+      teamGroupCount = 2,
       players = []
     } = config;
 
-    if (players.length < 2) {
+    const effectiveTeamGroupCount = type === TournamentTypes.TEAM_GROUPS ? teamGroupCount : groupCount;
+
+    if (type === TournamentTypes.TEAM_GROUPS) {
+      const req = teamSize * effectiveTeamGroupCount;
+      if (players.length < req) {
+        throw new Error(`Für ${effectiveTeamGroupCount} Teams à ${teamSize} Spieler werden mindestens ${req} Spieler benötigt (ausgewählt: ${players.length}).`);
+      }
+    } else if (players.length < 2) {
       throw new Error('Mindestens 2 Spieler erforderlich');
     }
 
@@ -57,7 +67,9 @@ export class TournamentEngine {
       snapshotPlayers: [...players],
       phase: type === TournamentTypes.GROUP_KO ? 'group_phase' : 'main',
       matches: [],
-      groups: []
+      groups: [],
+      teams: [],
+      teamMatches: []
     };
 
     if (type === TournamentTypes.KO) {
@@ -67,7 +79,208 @@ export class TournamentEngine {
     } else if (type === TournamentTypes.GROUP_KO) {
       tournamentData.groups = this.generateGroups(sortedPlayers, groupCount, seeded);
       tournamentData.advancePerGroup = advancePerGroup;
+    } else if (type === TournamentTypes.TEAM_GROUPS) {
+      tournamentData.teamSize = teamSize;
+      tournamentData.groupCount = effectiveTeamGroupCount;
+      const teamResult = this.generateTeamGroups(sortedPlayers, teamSize, effectiveTeamGroupCount, seeded);
+      tournamentData.teams = teamResult.teams;
+      tournamentData.teamMatches = teamResult.teamMatches;
     }
+  static generateTeamGroups(players, teamSize = 3, groupCount = 2, seeded = true) {
+    const teams = [];
+    for (let i = 0; i < groupCount; i++) {
+      teams.push({
+        id: `team_${i + 1}`,
+        name: `Team ${String.fromCharCode(65 + i)}`,
+        players: []
+      });
+    }
+
+    const assignedPlayers = players.slice(0, teamSize * groupCount);
+    let cur = 0;
+    let forward = true;
+
+    if (seeded) {
+      for (const p of assignedPlayers) {
+        teams[cur].players.push(p);
+        if (forward) {
+          if (cur === groupCount - 1) forward = false;
+          else cur++;
+        } else {
+          if (cur === 0) forward = true;
+          else cur--;
+        }
+      }
+    } else {
+      assignedPlayers.forEach((p, index) => {
+        teams[index % groupCount].players.push(p);
+      });
+    }
+
+    teams.forEach(team => {
+      team.players.sort((a, b) => b.level - a.level);
+      team.players = team.players.map((p, idx) => ({
+        playerId: p.id,
+        position: idx + 1,
+        level: p.level,
+        name: p.name
+      }));
+    });
+
+    const teamMatches = [];
+    let matchIdx = 1;
+    for (let i = 0; i < teams.length; i++) {
+      for (let j = i + 1; j < teams.length; j++) {
+        const team1 = teams[i];
+        const team2 = teams[j];
+
+        const individualMatches = [];
+        for (let pos = 1; pos <= teamSize; pos++) {
+          const p1Entry = team1.players.find(tp => tp.position === pos);
+          const p2Entry = team2.players.find(tp => tp.position === pos);
+
+          individualMatches.push({
+            id: `TM_${team1.id}_${team2.id}_pos${pos}`,
+            teamMatchId: `TM_${team1.id}_${team2.id}`,
+            position: pos,
+            title: `Pos. ${pos}: ${team1.name} vs ${team2.name}`,
+            player1Id: p1Entry ? p1Entry.playerId : null,
+            player2Id: p2Entry ? p2Entry.playerId : null,
+            score1: 0,
+            score2: 0,
+            sets: [],
+            winnerId: null,
+            loserId: null,
+            isCompleted: false
+          });
+        }
+
+        teamMatches.push({
+          id: `TM_${team1.id}_${team2.id}`,
+          round: matchIdx++,
+          team1Id: team1.id,
+          team2Id: team2.id,
+          title: `${team1.name} vs ${team2.name}`,
+          individualMatches,
+          isCompleted: false
+        });
+      }
+    }
+
+    return { teams, teamMatches };
+  }
+
+  static computeTeamStandings(tournament, allPlayersMap) {
+    if (!tournament.teams) return [];
+    const table = {};
+
+    tournament.teams.forEach(t => {
+      table[t.id] = {
+        teamId: t.id,
+        name: t.name,
+        players: t.players,
+        played: 0,
+        won: 0,
+        lost: 0,
+        draws: 0,
+        individualWon: 0,
+        individualLost: 0,
+        setsWon: 0,
+        setsLost: 0,
+        setDiff: 0,
+        pointsWon: 0,
+        pointsLost: 0,
+        pointDiff: 0,
+        teamPoints: 0
+      };
+    });
+
+    if (tournament.teamMatches) {
+      tournament.teamMatches.forEach(tm => {
+        const t1 = table[tm.team1Id];
+        const t2 = table[tm.team2Id];
+        if (!t1 || !t2) return;
+
+        let t1IndWon = 0;
+        let t2IndWon = 0;
+        let allDone = true;
+
+        tm.individualMatches.forEach(im => {
+          if (!im.isCompleted) {
+            allDone = false;
+            return;
+          }
+
+          const s1 = im.score1 || 0;
+          const s2 = im.score2 || 0;
+          t1.setsWon += s1;
+          t1.setsLost += s2;
+          t2.setsWon += s2;
+          t2.setsLost += s1;
+
+          if (Array.isArray(im.sets)) {
+            im.sets.forEach(s => {
+              t1.pointsWon += s.p1 || 0;
+              t1.pointsLost += s.p2 || 0;
+              t2.pointsWon += s.p2 || 0;
+              t2.pointsLost += s.p1 || 0;
+            });
+          }
+
+          if (im.winnerId === im.player1Id) {
+            t1.individualWon++;
+            t1.teamPoints++;
+            t2.individualLost++;
+            t1IndWon++;
+          } else if (im.winnerId === im.player2Id) {
+            t2.individualWon++;
+            t2.teamPoints++;
+            t1.individualLost++;
+            t2IndWon++;
+          }
+        });
+
+        tm.isCompleted = allDone;
+        if (allDone) {
+          t1.played++;
+          t2.played++;
+          if (t1IndWon > t2IndWon) {
+            t1.won++;
+            t2.lost++;
+          } else if (t2IndWon > t1IndWon) {
+            t2.won++;
+            t1.lost++;
+          } else {
+            t1.draws++;
+            t2.draws++;
+          }
+        }
+      });
+    }
+
+    const result = Object.values(table).map(entry => {
+      entry.setDiff = entry.setsWon - entry.setsLost;
+      entry.pointDiff = entry.pointsWon - entry.pointsLost;
+      return entry;
+    });
+
+    result.sort((a, b) => {
+      if (b.teamPoints !== a.teamPoints) {
+        return b.teamPoints - a.teamPoints;
+      }
+      if (b.setDiff !== a.setDiff) {
+        return b.setDiff - a.setDiff;
+      }
+      if (b.pointDiff !== a.pointDiff) {
+        return b.pointDiff - a.pointDiff;
+      }
+      return b.pointsWon - a.pointsWon;
+    });
+
+    return result;
+  }
+
+
 
     return tournamentData;
   }
@@ -607,6 +820,10 @@ export class TournamentEngine {
         return tournament.matches.every(m => m.isCompleted);
       }
     }
+    if (tournament.type === TournamentTypes.TEAM_GROUPS) {
+      if (!tournament.teamMatches || tournament.teamMatches.length === 0) return false;
+      return tournament.teamMatches.every(tm => tm.individualMatches.every(im => im.isCompleted));
+    }
     return false;
   }
 
@@ -625,6 +842,18 @@ export class TournamentEngine {
         if (standings[0]) {
           return playersMap[standings[0].playerId] || null;
         }
+      }
+    }
+    if (tournament.type === TournamentTypes.TEAM_GROUPS && tournament.teams) {
+      const standings = this.computeTeamStandings(tournament, playersMap);
+      if (standings[0]) {
+        const topTeam = standings[0];
+        const captain = topTeam.players[0] ? playersMap[topTeam.players[0].playerId] : null;
+        return {
+          id: topTeam.teamId,
+          name: `${topTeam.name} (${topTeam.players.map(p => p.name).join(', ')})`,
+          level: captain ? captain.level : 10
+        };
       }
     }
     return null;

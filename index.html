@@ -149,6 +149,7 @@
               <option value="ko">K.O.-System (Play-off)</option>
               <option value="group">Gruppenphase (Round-Robin)</option>
               <option value="group_ko">Kombination: Gruppenphase + Play-off</option>
+              <option value="team_groups">Team-Gruppen (Mannschaftsturnier)</option>
             </select>
           </div>
           <div id="group-config-options" class="hidden space-y-3 p-3 bg-slate-950/60 rounded-xl border border-slate-800">
@@ -158,6 +159,23 @@
                 <option value="2">2 Gruppen (A & B)</option>
                 <option value="3">3 Gruppen (A, B, C)</option>
                 <option value="4">4 Gruppen (A, B, C, D)</option>
+              </select>
+            </div>
+          </div>
+          <div id="team-group-config-options" class="hidden space-y-3 p-3 bg-slate-950/60 rounded-xl border border-slate-800">
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Teamgröße</label>
+              <select id="tourney-teamsize-select" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100">
+                <option value="3">3 Spieler pro Team</option>
+                <option value="4">4 Spieler pro Team</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Anzahl Teams</label>
+              <select id="tourney-teamcount-select" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100">
+                <option value="2">2 Teams (A & B)</option>
+                <option value="3">3 Teams (A, B, C)</option>
+                <option value="4">4 Teams (A, B, C, D)</option>
               </select>
             </div>
           </div>

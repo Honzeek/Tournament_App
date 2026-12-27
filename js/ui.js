@@ -193,13 +193,19 @@ export class UI {
   bindTournamentSetup() {
     const typeSelect = document.getElementById('tourney-type-select');
     const groupConfigGroup = document.getElementById('group-config-options');
+    const teamGroupConfigGroup = document.getElementById('team-group-config-options');
 
-    if (typeSelect && groupConfigGroup) {
+    if (typeSelect) {
       typeSelect.addEventListener('change', () => {
         if (typeSelect.value === 'group' || typeSelect.value === 'group_ko') {
-          groupConfigGroup.classList.remove('hidden');
+          if (groupConfigGroup) groupConfigGroup.classList.remove('hidden');
+          if (teamGroupConfigGroup) teamGroupConfigGroup.classList.add('hidden');
+        } else if (typeSelect.value === 'team_groups') {
+          if (groupConfigGroup) groupConfigGroup.classList.add('hidden');
+          if (teamGroupConfigGroup) teamGroupConfigGroup.classList.remove('hidden');
         } else {
-          groupConfigGroup.classList.add('hidden');
+          if (groupConfigGroup) groupConfigGroup.classList.add('hidden');
+          if (teamGroupConfigGroup) teamGroupConfigGroup.classList.add('hidden');
         }
       });
     }
@@ -221,6 +227,8 @@ export class UI {
           playAllPositions: document.getElementById('tourney-play-all-toggle').checked,
           bestOf: parseInt(document.getElementById('tourney-bestof-select').value, 10) || 3,
           groupCount: parseInt(document.getElementById('tourney-groupcount-select').value, 10) || 2,
+          teamGroupCount: parseInt(document.getElementById('tourney-teamcount-select') ? document.getElementById('tourney-teamcount-select').value : 2, 10) || 2,
+          teamSize: parseInt(document.getElementById('tourney-teamsize-select') ? document.getElementById('tourney-teamsize-select').value : 3, 10) || 3,
           advancePerGroup: 2
         };
 
@@ -357,6 +365,7 @@ export class UI {
     let typeLabel = 'K.O.-System';
     if (t.type === TournamentTypes.GROUP) typeLabel = 'Gruppenphase';
     else if (t.type === TournamentTypes.GROUP_KO) typeLabel = 'Gruppe + Play-off';
+    else if (t.type === TournamentTypes.TEAM_GROUPS) typeLabel = 'Team-Gruppen';
     document.getElementById('active-tourney-subtitle').textContent = `${typeLabel} • Best-of-${t.bestOf} • ${t.seeded ? 'Gesetzt' : 'Zufall'}`;
 
     const container = document.getElementById('tournament-bracket-container');
@@ -367,7 +376,9 @@ export class UI {
 
     let html = '';
 
-    if (t.groups && t.groups.length > 0) {
+    if (t.type === TournamentTypes.TEAM_GROUPS) {
+      html += this.renderTeamGroupsTournament(t, playersMap);
+    } else if (t.groups && t.groups.length > 0) {
       const allCompleted = t.groups.every(g => TournamentEngine.areAllGroupMatchesCompleted([g]));
       if (allCompleted) {
         const lastGroup = t.groups[t.groups.length - 1];
@@ -555,6 +566,12 @@ export class UI {
     if (!match && t.groups) {
       for (const g of t.groups) {
         const found = g.matches.find(m => m.id === matchId);
+        if (found) { match = found; break; }
+      }
+    }
+    if (!match && t.teamMatches) {
+      for (const tm of t.teamMatches) {
+        const found = tm.individualMatches.find(m => m.id === matchId);
         if (found) { match = found; break; }
       }
     }
@@ -775,6 +792,160 @@ export class UI {
     html += `</div>`;
     return html;
   }
+  renderTeamTable(t, playersMap) {
+    const teamStandings = TournamentEngine.computeTeamStandings(t, playersMap);
+    let html = `
+      <div class="space-y-6 mb-8">
+        <h3 class="text-md font-bold text-sky-400">Team-Gesamttabelle</h3>
+        <div class="bg-slate-800/80 border border-slate-700/60 rounded-2xl p-4 shadow-md overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="text-slate-400 border-b border-slate-700">
+                <th class="py-2 px-2">Rang & Team</th>
+                <th class="py-2 px-1 text-center">Sp</th>
+                <th class="py-2 px-1 text-center">S</th>
+                <th class="py-2 px-1 text-center">U</th>
+                <th class="py-2 px-1 text-center">N</th>
+                <th class="py-2 px-1 text-center">Einzel</th>
+                <th class="py-2 px-1 text-center">Sätze</th>
+                <th class="py-2 px-1 text-center">+/-</th>
+                <th class="py-2 px-2 text-right">Teampunkte</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-700/50">
+    `;
+    teamStandings.forEach((st, idx) => {
+      html += `
+        <tr class="${idx === 0 ? 'bg-sky-500/10 font-medium' : ''}">
+          <td class="py-2 px-2 flex items-center space-x-2">
+            <span class="w-5 h-5 rounded-full bg-slate-700 flex items-center justify-center text-[10px] text-slate-300">${idx + 1}</span>
+            <div>
+              <span class="text-slate-200 font-bold block">${escapeHtml(st.name)}</span>
+              <span class="text-[10px] text-slate-400">${st.players.map(p => escapeHtml(p.name)).join(', ')}</span>
+            </div>
+          </td>
+          <td class="py-2 px-1 text-center text-slate-300">${st.played}</td>
+          <td class="py-2 px-1 text-center text-emerald-400">${st.won}</td>
+          <td class="py-2 px-1 text-center text-amber-400">${st.draws}</td>
+          <td class="py-2 px-1 text-center text-red-400">${st.lost}</td>
+          <td class="py-2 px-1 text-center text-slate-300">${st.individualWon}:${st.individualLost}</td>
+          <td class="py-2 px-1 text-center text-slate-300">${st.setsWon}:${st.setsLost}</td>
+          <td class="py-2 px-1 text-center ${st.pointDiff > 0 ? 'text-emerald-400' : (st.pointDiff < 0 ? 'text-red-400' : 'text-slate-300')}">${st.pointDiff >= 0 ? '+' + st.pointDiff : st.pointDiff}</td>
+          <td class="py-2 px-2 text-right font-bold text-sky-400 text-sm">${st.teamPoints}</td>
+        </tr>
+      `;
+    });
+    html += `</tbody></table></div></div>`;
+    return html;
+  }
+
+  renderTeamOverview(t, playersMap) {
+    let html = `
+      <h3 class="text-md font-bold text-sky-400 pt-2 mb-3">Team-Übersicht & Positionen</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
+    `;
+    t.teams.forEach(team => {
+      html += `
+        <div class="bg-slate-800/80 border border-slate-700/60 rounded-2xl p-3 shadow-md space-y-2">
+          <h4 class="font-bold text-slate-200 text-sm pb-1 border-b border-slate-700/60 flex justify-between items-center">
+            <span>${escapeHtml(team.name)}</span>
+            <span class="text-[10px] bg-sky-500/20 text-sky-400 px-2 py-0.5 rounded">Größe: ${team.players.length}</span>
+          </h4>
+          <div class="space-y-1.5">
+      `;
+      team.players.forEach(tp => {
+        const p = playersMap[tp.playerId];
+        html += `
+          <div class="flex items-center justify-between bg-slate-900/60 p-2 rounded-xl border border-slate-700/40 text-xs">
+            <div class="flex items-center space-x-2">
+              <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-400 border border-sky-500/30 flex items-center justify-center font-bold text-xs">P${tp.position}</span>
+              <div>
+                <span class="font-semibold text-slate-200">${escapeHtml(p ? p.name : tp.name)}</span>
+                <span class="text-[10px] text-slate-400 ml-1">Lvl ${tp.level}</span>
+              </div>
+            </div>
+            <span class="text-[10px] bg-slate-800 text-sky-400 px-2 py-0.5 rounded font-bold">Position ${tp.position}</span>
+          </div>
+        `;
+      });
+      html += `</div></div>`;
+    });
+    html += `</div>`;
+    return html;
+  }
+  renderTeamMatchups(t, playersMap) {
+    let html = `
+      <h3 class="text-md font-bold text-sky-400 pt-2 mb-3">Begegnungen (Jeder gegen Jeden)</h3>
+      <div class="space-y-4">
+    `;
+    t.teamMatches.forEach(tm => {
+      const team1 = t.teams.find(x => x.id === tm.team1Id);
+      const team2 = t.teams.find(x => x.id === tm.team2Id);
+      html += `
+        <div class="bg-slate-800/80 border ${tm.isCompleted ? 'border-emerald-500/40' : 'border-slate-700/60'} rounded-2xl p-4 shadow-md space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-700/60">
+            <h4 class="font-bold text-slate-100 text-sm">${escapeHtml(tm.title)}</h4>
+            <span class="text-[10px] uppercase font-semibold px-2 py-1 rounded ${tm.isCompleted ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-700 text-slate-300'}">${tm.isCompleted ? 'Beendet' : 'Offen'}</span>
+          </div>
+          <div class="space-y-2">
+      `;
+      tm.individualMatches.forEach(im => {
+        const p1 = playersMap[im.player1Id];
+        const p2 = playersMap[im.player2Id];
+        const statusBadge = this.getMatchStatusBadge(im);
+        html += `
+          <div class="match-item bg-slate-900/70 border ${im.isCompleted ? 'border-emerald-500/30' : (im.sets && im.sets.length > 0 ? 'border-amber-500/30' : 'border-slate-700/50')} rounded-xl p-3 flex items-center justify-between cursor-pointer hover:border-sky-500/50 transition-colors" data-id="${im.id}">
+            <div class="space-y-1 text-xs flex-1 pr-3">
+              <div class="text-[10px] text-sky-400 font-bold mb-0.5">Position ${im.position}</div>
+              <div class="flex justify-between items-center ${im.winnerId === im.player1Id ? 'font-bold text-sky-400' : 'text-slate-200'}">
+                <span>${escapeHtml(p1 ? p1.name : 'TBD')} <span class="text-[10px] text-slate-400">(${team1 ? team1.name : ''})</span></span>
+                <span class="bg-slate-800 px-2 py-0.5 rounded font-mono">${im.score1}</span>
+              </div>
+              <div class="flex justify-between items-center ${im.winnerId === im.player2Id ? 'font-bold text-sky-400' : 'text-slate-200'}">
+                <span>${escapeHtml(p2 ? p2.name : 'TBD')} <span class="text-[10px] text-slate-400">(${team2 ? team2.name : ''})</span></span>
+                <span class="bg-slate-800 px-2 py-0.5 rounded font-mono">${im.score2}</span>
+              </div>
+            </div>
+            <div class="text-right pl-3 border-l border-slate-700/50 flex-shrink-0">
+              ${statusBadge}
+            </div>
+          </div>
+        `;
+      });
+      html += `</div></div>`;
+    });
+    html += `</div>`;
+    return html;
+  }
+
+  renderTeamGroupsTournament(t, playersMap) {
+    const allCompleted = TournamentEngine.isTournamentCompleted(t);
+    let html = '';
+    if (allCompleted) {
+      const standings = TournamentEngine.computeTeamStandings(t, playersMap);
+      const topTeam = standings[0];
+      if (topTeam) {
+        html += `
+          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 text-center space-y-2 mb-6 shadow-lg">
+            <div class="text-3xl">🏆</div>
+            <h3 class="font-bold text-emerald-400 text-base">Turnier beendet!</h3>
+            <p class="text-xs text-slate-300">Gewinner-Team: <strong class="text-slate-100 text-sm">${escapeHtml(topTeam.name)}</strong></p>
+          </div>
+        `;
+      }
+    }
+    html += this.renderTeamTable(t, playersMap);
+    html += this.renderTeamOverview(t, playersMap);
+    html += this.renderTeamMatchups(t, playersMap);
+    return html;
+  }
+
+  renderReadOnlyTeamGroups(t, playersMap) {
+    if (!t.teamMatches) return '';
+    return this.renderTeamGroupsTournament(t, playersMap);
+  }
+
+
 
   openArchiveModal(tourneyId) {
     const t = store.getArchivedTournamentById(tourneyId);
@@ -788,6 +959,7 @@ export class UI {
     let typeLabel = 'K.O.-System';
     if (t.type === TournamentTypes.GROUP) typeLabel = 'Gruppenphase';
     else if (t.type === TournamentTypes.GROUP_KO) typeLabel = 'Gruppe + Play-off';
+    else if (t.type === TournamentTypes.TEAM_GROUPS) typeLabel = 'Team-Gruppen';
     document.getElementById('archive-modal-subtitle').textContent = `${typeLabel} • Archiviert am ${new Date(t.archivedAt || t.createdAt).toLocaleDateString('de-DE')}`;
 
     const champion = TournamentEngine.getTournamentWinner(t, playersMap);
@@ -802,6 +974,7 @@ export class UI {
       `;
     }
 
+    html += this.renderReadOnlyTeamGroups(t, playersMap);
     html += this.renderReadOnlyGroups(t, playersMap);
     html += this.renderReadOnlyBracket(t, playersMap);
 
@@ -830,6 +1003,7 @@ export class UI {
       let typeLabel = 'K.O.-System';
       if (t.type === TournamentTypes.GROUP) typeLabel = 'Gruppenphase';
       else if (t.type === TournamentTypes.GROUP_KO) typeLabel = 'Gruppe + Play-off';
+      else if (t.type === TournamentTypes.TEAM_GROUPS) typeLabel = 'Team-Gruppen';
 
       const dateStr = new Date(t.archivedAt || t.createdAt).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 

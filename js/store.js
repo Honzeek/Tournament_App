@@ -188,6 +188,16 @@ class Store {
       }
     }
 
+    if (!targetMatch && this.tournament.teamMatches) {
+      for (const tm of this.tournament.teamMatches) {
+        const found = tm.individualMatches.find(m => m.id === matchId);
+        if (found) {
+          targetMatch = found;
+          break;
+        }
+      }
+    }
+
     if (!targetMatch) return null;
 
     const evaluation = evaluateFunc(sets, this.tournament.bestOf || 3);
