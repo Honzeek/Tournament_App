@@ -230,13 +230,154 @@
 
     <!-- TAB 4: REGELN -->
     <section id="tab-info" class="tab-content space-y-4 hidden">
-      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3">
-        <h2 class="text-sm font-bold text-sky-400 uppercase tracking-wider">Squash & Padel Regeln</h2>
-        <div class="text-xs text-slate-300 space-y-2 leading-relaxed">
-          <p><strong class="text-slate-100">Squash Rally Point System:</strong> Sätze bis 11 Punkte (min. 2 Punkte Vorsprung).</p>
-          <p><strong class="text-slate-100">Seeding:</strong> Sortierung nach Spielstärke (1–10).</p>
-          <p><strong class="text-slate-100">Offline PWA:</strong> Läuft im Browser und auf dem Android-Startbildschirm.</p>
-        </div>
+      <div class="px-1 space-y-1">
+        <span class="text-[10px] font-bold uppercase tracking-widest text-sky-400 bg-sky-500/10 px-2.5 py-1 rounded-full border border-sky-500/20">Regelwerk</span>
+        <h2 class="text-2xl font-extrabold text-slate-100 tracking-tight pt-2">Offizielle Regeln</h2>
+        <p class="text-xs text-slate-400 leading-relaxed">Wähle die Sportart, um die wichtigsten Verbandsregeln einzusehen.</p>
+      </div>
+
+      <!-- Sports Sub-Tabs Switcher -->
+      <div class="grid grid-cols-2 gap-2 p-1 bg-slate-900/80 border border-slate-800 rounded-2xl shadow-xl">
+        <button id="rules-subtab-squash" class="py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center space-x-2 transition-all bg-sky-500/20 text-sky-400 border border-sky-500/30">
+          <span>🏸</span>
+          <span>Squash (DSQV)</span>
+        </button>
+        <button id="rules-subtab-padel" class="py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center space-x-2 transition-all text-slate-400 hover:text-slate-200 border border-transparent">
+          <span>🎾</span>
+          <span>Padel (DPV)</span>
+        </button>
+      </div>
+
+      <!-- SQUASH RULES CONTENT (TAB 1) -->
+      <div id="rules-content-squash" class="space-y-3">
+        <!-- Card 1: Zählweise & Sätze -->
+        <details class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl group transition-all open:border-sky-500/50">
+          <summary class="flex items-center justify-between font-bold text-slate-100 text-sm cursor-pointer list-none select-none">
+            <div class="flex items-center space-x-3">
+              <span class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 text-xs">📊</span>
+              <span>Zählweise & Sätze (DSQV)</span>
+            </div>
+            <svg class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-800 text-xs text-slate-300 space-y-2 leading-relaxed">
+            <p><strong class="text-slate-100">Point-a-Rally-System:</strong> Jeder Ballwechsel bringt einen Punkt, unabhängig vom Aufschlagrecht.</p>
+            <p><strong class="text-slate-100">Satzende:</strong> Ein Satz geht bis 11 Punkte. Bei 10:10 wird so lange weitergespielt, bis ein Spieler 2 Punkte Vorsprung hat.</p>
+            <p><strong class="text-slate-100">Match-Länge:</strong> Gespielt wird meist <em>Best of 5</em> (3 Gewinnsätze) oder <em>Best of 3</em> (2 Gewinnsätze).</p>
+          </div>
+        </details>
+
+        <!-- Card 2: Aufschlag -->
+        <details class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl group transition-all open:border-sky-500/50">
+          <summary class="flex items-center justify-between font-bold text-slate-100 text-sm cursor-pointer list-none select-none">
+            <div class="flex items-center space-x-3">
+              <span class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 text-xs">🚀</span>
+              <span>Aufschlag</span>
+            </div>
+            <svg class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-800 text-xs text-slate-300 space-y-2 leading-relaxed">
+            <p><strong class="text-slate-100">Auslosung:</strong> Zu Satzbeginn wird das Aufschlagrecht per Schlägerdrehen ausgelost.</p>
+            <p><strong class="text-slate-100">Position:</strong> Mindestens ein Fuß muss im Aufschlagfeld stehen, ohne die Begrenzungslinien zu berühren.</p>
+            <p><strong class="text-slate-100">Ausführung:</strong> Der Ball muss direkt an die Stirnwand (über der Aufschlaglinie, unter der Auslinie) geschlagen werden und danach im gegenüberliegenden hinteren Viertel aufkommen.</p>
+            <p><strong class="text-slate-100">Seitenwechsel:</strong> Nach jedem Punktgewinn wechselt der Aufschläger die Aufschlagseite.</p>
+          </div>
+        </details>
+
+        <!-- Card 3: Ballwechsel & Linien -->
+        <details class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl group transition-all open:border-sky-500/50">
+          <summary class="flex items-center justify-between font-bold text-slate-100 text-sm cursor-pointer list-none select-none">
+            <div class="flex items-center space-x-3">
+              <span class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 text-xs">🎯</span>
+              <span>Ballwechsel & Linien</span>
+            </div>
+            <svg class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-800 text-xs text-slate-300 space-y-2 leading-relaxed">
+            <p><strong class="text-slate-100">Anzahl Aufsprünge:</strong> Der Ball darf maximal einmal auf dem Boden aufspringen und muss vor dem zweiten Aufsprung an die Stirnwand geschlagen werden (Schläge über Seiten- oder Rückwände sind erlaubt).</p>
+            <p><strong class="text-slate-100">Fehler (Aus):</strong> Alle roten Linien (Auslinie oben, Aufschlaglinien) sowie das untere Blech (<em class="text-sky-400">Tin</em>) gelten als Aus.</p>
+          </div>
+        </details>
+
+        <!-- Card 4: Sicherheit & Behinderung (Let / Stroke) -->
+        <details class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl group transition-all open:border-sky-500/50">
+          <summary class="flex items-center justify-between font-bold text-slate-100 text-sm cursor-pointer list-none select-none">
+            <div class="flex items-center space-x-3">
+              <span class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 text-xs">🛡️</span>
+              <span>Sicherheit & Behinderung (Let / Stroke)</span>
+            </div>
+            <svg class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-800 text-xs text-slate-300 space-y-2 leading-relaxed">
+            <p><strong class="text-slate-100">Weg & Sicht:</strong> Jeder Spieler muss dem Gegner freien Zugang zum Ball und freie Sicht/Schlagbahn zur Stirnwand gewähren.</p>
+            <p><strong class="text-slate-100">Let:</strong> Bei einer unbeabsichtigten Behinderung (Spieler weicht aus oder vermeidet Kollision) wird der Ballwechsel wiederholt.</p>
+            <p><strong class="text-slate-100">Stroke:</strong> Wird ein direkter Gewinnschlag durch den Gegner verhindert oder wäre ein Ball direkt in den Gegner eingeschlagen worden, erhält der behinderte Spieler den Punkt direkt zugesprochen.</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- PADEL RULES CONTENT (TAB 2 - HIDDEN BY DEFAULT) -->
+      <div id="rules-content-padel" class="space-y-3 hidden">
+        <!-- Card 1: Zählweise & Sätze -->
+        <details class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl group transition-all open:border-sky-500/50">
+          <summary class="flex items-center justify-between font-bold text-slate-100 text-sm cursor-pointer list-none select-none">
+            <div class="flex items-center space-x-3">
+              <span class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 text-xs">📊</span>
+              <span>Zählweise & Sätze (DPV)</span>
+            </div>
+            <svg class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-800 text-xs text-slate-300 space-y-2 leading-relaxed">
+            <p><strong class="text-slate-100">Spiel-Zählung:</strong> Gezählt wird wie beim Tennis (15, 30, 40, Spiel).</p>
+            <p><strong class="text-slate-100">Golden Point:</strong> Bei 40:40 wird im Turniermodus oft der entscheidende Punkt (<em class="text-sky-400">Golden Point</em>) gespielt – das rückschlagende Team wählt aus, wer den Aufschlag annimmt.</p>
+            <p><strong class="text-slate-100">Satzende:</strong> Ein Satz geht bis 6 Spiele mit mindestens 2 Spielen Vorsprung (z. B. 6:4 oder 7:5). Bei 6:6 entscheidet ein Tie-Break bis 7 Punkte (mit 2 Punkten Vorsprung).</p>
+            <p><strong class="text-slate-100">Match-Modus:</strong> Gespielt wird im Standard <em>Best of 3</em> Sätze.</p>
+          </div>
+        </details>
+
+        <!-- Card 2: Aufschlag -->
+        <details class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl group transition-all open:border-sky-500/50">
+          <summary class="flex items-center justify-between font-bold text-slate-100 text-sm cursor-pointer list-none select-none">
+            <div class="flex items-center space-x-3">
+              <span class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 text-xs">🚀</span>
+              <span>Aufschlag</span>
+            </div>
+            <svg class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-800 text-xs text-slate-300 space-y-2 leading-relaxed">
+            <p><strong class="text-slate-100">Versuche:</strong> Es gibt zwei Aufschlagversuche (erster und zweiter Aufschlag).</p>
+            <p><strong class="text-slate-100">Ausführung:</strong> Der Ball wird hinter der Grundlinie einmal auf den Boden geprellt und unterhalb der Hüfthöhe diagonal in das gegenüberliegende Aufschlagfeld geschlagen.</p>
+            <p><strong class="text-slate-100">Fehlerregel:</strong> Berührt der Ball nach dem Aufsprung im gegnerischen Feld das Metallgitter, ist der Aufschlag ein Fehler. Prallt er an die Glaswand, ist der Aufschlag gültig.</p>
+          </div>
+        </details>
+
+        <!-- Card 3: Ballwechsel (Glas & Gitter) -->
+        <details class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl group transition-all open:border-sky-500/50">
+          <summary class="flex items-center justify-between font-bold text-slate-100 text-sm cursor-pointer list-none select-none">
+            <div class="flex items-center space-x-3">
+              <span class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 text-xs">🧱</span>
+              <span>Ballwechsel (Glas & Gitter)</span>
+            </div>
+            <svg class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-800 text-xs text-slate-300 space-y-2 leading-relaxed">
+            <p><strong class="text-slate-100">Gegnerische Seite:</strong> Nach dem Aufsprung im gegnerischen Feld darf der Ball an die Glaswände oder das Metallgitter prallen, bevor er zurückgespielt werden muss.</p>
+            <p><strong class="text-slate-100">Eigene Seite:</strong> Man darf den Ball direkt (Volley, außer beim Return) oder nach einem Bodenkontakt über das Netz spielen – auch über die eigenen Glaswände hinweg. Berührt der Ball das Gitter auf der eigenen Seite, ist er Aus.</p>
+          </div>
+        </details>
+
+        <!-- Card 4: Out-of-Court-Spiel -->
+        <details class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl group transition-all open:border-sky-500/50">
+          <summary class="flex items-center justify-between font-bold text-slate-100 text-sm cursor-pointer list-none select-none">
+            <div class="flex items-center space-x-3">
+              <span class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 text-xs">🏃‍♂️</span>
+              <span>Out-of-Court-Spiel</span>
+            </div>
+            <svg class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-800 text-xs text-slate-300 space-y-2 leading-relaxed">
+            <p><strong class="text-slate-100">Außen retten:</strong> Springt ein Ball nach gültigem Aufsprung im gegnerischen Feld über die Wand nach draußen hinaus, dürfen Spieler den Court durch die Tür verlassen und den Ball von außen über das Netz zurückspielen.</p>
+          </div>
+        </details>
       </div>
     </section>
 

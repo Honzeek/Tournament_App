@@ -14,6 +14,7 @@ export class UI {
   init() {
     this.switchTab('home');
     this.bindNavigation();
+    this.bindRulesSubTabs();
     this.bindHomeDashboardActions();
     this.bindPlayerActions();
     this.bindTournamentSetup();
@@ -29,6 +30,29 @@ export class UI {
         this.switchTab(btn.getAttribute('data-tab'));
       });
     });
+  }
+
+  bindRulesSubTabs() {
+    const btnSquash = document.getElementById('rules-subtab-squash');
+    const btnPadel = document.getElementById('rules-subtab-padel');
+    const contentSquash = document.getElementById('rules-content-squash');
+    const contentPadel = document.getElementById('rules-content-padel');
+
+    if (btnSquash && btnPadel && contentSquash && contentPadel) {
+      btnSquash.addEventListener('click', () => {
+        contentSquash.classList.remove('hidden');
+        contentPadel.classList.add('hidden');
+        btnSquash.className = 'py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center space-x-2 transition-all bg-sky-500/20 text-sky-400 border border-sky-500/30';
+        btnPadel.className = 'py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center space-x-2 transition-all text-slate-400 hover:text-slate-200 border border-transparent';
+      });
+
+      btnPadel.addEventListener('click', () => {
+        contentPadel.classList.remove('hidden');
+        contentSquash.classList.add('hidden');
+        btnPadel.className = 'py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center space-x-2 transition-all bg-sky-500/20 text-sky-400 border border-sky-500/30';
+        btnSquash.className = 'py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center space-x-2 transition-all text-slate-400 hover:text-slate-200 border border-transparent';
+      });
+    }
   }
 
   bindHomeDashboardActions() {
